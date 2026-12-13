@@ -1,0 +1,20 @@
+# ebitengine-ttg has Go and revive; a moving tag, so always pulled.
+steps:
+  - name: check
+    image: git.teletypegames.org/build/ebitengine-ttg:latest
+    pull: true
+    commands:
+      - go version
+      - make check
+
+  # A tag is <module>/vX.Y.Z and must match that module's VERSION.
+  - name: tag-matches-version
+    image: git.teletypegames.org/build/ebitengine-ttg:latest
+    pull: true
+    commands:
+      - m="$${CI_COMMIT_TAG%%/*}"; v="$${CI_COMMIT_TAG#*/v}"
+      - test -f "$$m/go.mod" || { echo "no module $$m"; exit 1; }
+      - test "$(cat "$$m/VERSION")" = "$$v" || { echo "$$m/VERSION is $(cat "$$m/VERSION"), the tag $$v"; exit 1; }
+      - echo "==> $$m $$v"
+    when:
+      - event: tag
