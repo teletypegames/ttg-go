@@ -7,6 +7,9 @@ what it uses.
 | Module | Import path | What |
 |---|---|---|
 | `wecp` | `git.teletypegames.org/libs/ttg-go/wecp` | WECP, the WarpEngine Catalog Protocol: its types, the reading of older engines' answers, and a reading client |
+| `tui` | `git.teletypegames.org/libs/ttg-go/tui/i18n`, `…/tui/keys` | for terminal programs: the texts in English and Hungarian, the key bar and the help screen's key list (lipgloss) |
+| `c64` | `git.teletypegames.org/libs/ttg-go/c64` | the C64's colours with their PETSCII codes, the VICE palettes, screen codes ↔ PETSCII ↔ Unicode |
+| `ttg` | `git.teletypegames.org/libs/ttg-go/ttg/style` | Teletype Games' own: the colours of the website's tokens (light and dark) as lipgloss styles |
 
 Documentation: https://wiki.teletypegames.org/development/common-libs/ttg-go
 
@@ -14,17 +17,22 @@ Documentation: https://wiki.teletypegames.org/development/common-libs/ttg-go
 
 ```sh
 go get git.teletypegames.org/libs/ttg-go/wecp@v1.0.0
+go get git.teletypegames.org/libs/ttg-go/tui@v1.0.0 git.teletypegames.org/libs/ttg-go/c64@v1.0.0 git.teletypegames.org/libs/ttg-go/ttg@v1.0.0
 ```
 
-The modules are not on the public Go proxy: a program sets `GOPRIVATE=git.teletypegames.org` (in its
-Makefile, `export GOPRIVATE = git.teletypegames.org`, so that CI has it too).
+The repository is public, so the public Go proxy serves the modules like any other. `GOPRIVATE=git.teletypegames.org`
+fetches them straight from the forge instead (a tag the proxy has not seen yet).
 
 ## Contract
 
 - `wecp`: every answer is read as WECP api 6 (an older engine's `cartridge` kind and `externalLinks` are
   renamed by `Normalize`), the service descriptor as api 9. Every call goes through the `Fetcher` interface,
   so a program with its own HTTP client (signed in, rebased) gives that instead of `wecp.Client`.
-- The general modules never refer to the TTG-specific ones (`tools/check-core-ttg.sh`).
+- `tui/i18n`: one catalog per language, English the fallback; a program's test calls `i18n.Missing` so that
+  no language lacks a key. `tui/keys` takes its look as a `keys.Style`.
+- `c64`: a screen code is 0–127 (bit 7 reverse video); `ScreenCodeOf` gives the upper case set.
+- `ttg` is the only module that is particular to Teletype Games; `wecp`, `tui` and `c64` never refer to it
+  (`tools/check-core-ttg.sh`).
 
 ## Development
 
